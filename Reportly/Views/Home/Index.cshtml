@@ -1,0 +1,264 @@
+﻿@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Welcome to Reportly";
+}
+
+<div class="text-center mt-5">
+    <h1 class="display-4 fw-bold">Automated PDF Reporting using JSON</h1>
+    <p class="lead text-muted mt-3">
+        Reportly helps you turn JSON data into beautiful, branded PDF reports instantly.<br />
+        Define your template once, call our API anytime. <br/>
+        We care about your privacy. Your requests and completed reports are never stored.
+    </p>
+
+    <div class="mt-4">
+        <a href="/Account/Signup" class="btn btn-primary btn-lg me-2">Get Started For Free</a>
+        <p class="mt-3 text-success fw-semibold">No credit card required – try it risk-free.</p>
+    </div>
+</div>
+
+
+<div class="row justify-content-center text-center mt-5">
+    <div class="col-md-10 col-lg-8">
+        <h2 class="h4 fw-semibold mb-3 mt-5">How it Works</h2>
+        <p class="text-muted">
+            1. Design your report template using intuitive Razor (CSHTML) syntax.<br />
+            2. Send your JSON data to our API endpoint.<br />
+            3. Receive a downloadable, styled PDF in seconds. <br /><br />
+            <a href="/Home/Documentation" class="btn btn-outline-primary btn-sm">View Documentation</a>
+        </p>
+        <img src="/Resources/Images/ReportlyProcess.png" alt="How Reportly Works" class="img-fluid rounded mb-4 w-50" />
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="row text-center">
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm p-4 h-100">
+                <h5 class="fw-bold mb-3">Free Trial</h5>
+                <p class="text-muted">
+                    Sign up and start generating reports right away. No credit card required.
+                </p>
+                <a href="/Account/Signup" class="btn btn-outline-primary btn-sm">Start Free Trial</a>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm p-4 h-100">
+                <h5 class="fw-bold mb-3">Need a Custom Plan?</h5>
+                <p class="text-muted">
+                    High-volume or custom use case? Email us and we’ll tailor a plan just for you.
+                </p>
+                <a href="mailto:mysupport@goreportly.com" class="btn btn-outline-primary btn-sm">Contact Us</a>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm p-4 h-100">
+                <h5 class="fw-bold mb-3">Help with Templates</h5>
+                <p class="text-muted">
+                    Having trouble creating a Razor template? We’ll help you for free.
+                </p>
+                <a href="mailto:mysupport@goreportly.com" class="btn btn-outline-primary btn-sm">Get Free Help</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center text-center mt-5">
+    <div class="pricing-info mt-4 pb-5">
+        <h3 class="h5 fw-semibold mb-3">Simple, Transparent Pricing</h3>
+        <div class="card shadow-sm p-4 mx-auto" style="max-width: 800px;">
+            <h4 class="fw-bold mb-3">$9.99/month</h4>
+            <ul class="list-unstyled text-start mx-auto" style="max-width: 800px;">
+                <li class="mb-2"><i class="bi bi-check-lg text-success"></i> 1,000 reports per month</li>
+                <li class="mb-2"><i class="bi bi-check-lg text-success"></i> 20 custom templates</li>
+                <li class="mb-2"><i class="bi bi-check-lg text-success"></i> Batch reporting (up to 25 simultaneous)</li>
+                <li class="mb-2"><i class="bi bi-check-lg text-success"></i> Error support included</li>
+                <li class="mb-2"><i class="bi bi-check-lg text-success"></i> Legacy template conversion</li>
+            </ul>
+            <p class="text-muted mt-3 mb-0">
+                Start with a 10-day free trial<br />
+                Questions? Email us at <a href="mailto:mysupport@goreportly.com">mysupport@goreportly.com</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<div id="examples" class="container mb-5">
+    <h2 class="text-center fw-bold mb-4">Examples</h2>
+
+    <div class="mb-5">
+        <h5 class="fw-semibold">🧾 Simple report</h5>
+        <div class="row mt-3">
+            <div class="col-md-5">
+                <h6>Template (CSHTML)</h6>
+                <pre class="bg-light p-3 rounded small overflow-auto" style="max-height: 300px;">
+                    <code>
+&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;title&gt;Employee List&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+&lt;header&gt;
+    &lt;h1&gt;@@Model.CompanyName&lt;/h1&gt;
+    &lt;div class="meta"&gt;
+        Location: @@Model.CompanyLocation
+    &lt;/div&gt;
+&lt;/header&gt;
+
+&lt;table&gt;
+    &lt;thead&gt;
+        &lt;tr&gt;
+            &lt;th&gt;Emp ID&lt;/th&gt;
+            &lt;th&gt;Name&lt;/th&gt;
+            &lt;th&gt;Branch&lt;/th&gt;
+            &lt;th&gt;Date of Joining&lt;/th&gt;
+            &lt;th&gt;Date of Leaving&lt;/th&gt;
+        &lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+        @@foreach (var emp in Model.Employees)
+        {
+            &lt;tr&gt;
+                &lt;td&gt;@@emp.EmployeeId&lt;/td&gt;
+                                        
+                &lt;td&gt;@@emp.Name&lt;/td&gt;
+                                        
+                &lt;td&gt;@@emp.Branch&lt;/td&gt;
+                                        
+                &lt;td&gt;@@emp.DateOfJoining.ToString("dd-MM-yyyy")&lt;/td&gt;
+                                        
+                &lt;td&gt;@@(emp.DateOfLeaving?.ToString("dd-MM-yyyy") ?? "—")&lt;/td&gt;
+            &lt;/tr&gt;
+        }
+    &lt;/tbody&gt;
+&lt;/table&gt;
+
+&lt;/body&gt;
+&lt;style&gt;
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-size: 12px;
+        color: #333;
+        background-color: #fff;
+        margin: 40px;
+    }
+
+    header, footer {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    header h1 {
+        font-size: 20px;
+        margin: 0;
+    }
+
+    header .meta {
+        margin-top: 5px;
+        font-size: 11px;
+        color: #666;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        page-break-inside: avoid;
+    }
+
+    th, td {
+        border: 1px solid #ccc;
+        padding: 6px 8px;
+        text-align: left;
+        width: 20%;
+        word-wrap: break-word;
+    }
+
+    th {
+        background-color: #eee;
+        color: #333;
+        font-weight: 600;
+    }
+&lt;/style&gt;
+&lt;/html&gt;
+                    </code>
+                </pre>
+            </div>
+            <div class="col-md-5">
+                <h6>JSON Data</h6>
+                <pre class="bg-light p-3 rounded small overflow-auto" style="max-height: 300px;">
+{
+  "CompanyName": "Northbridge Solutions Inc.",
+  "CompanyLocation": "Chicago, IL, USA",
+  "Employees": [
+     {
+       "EmployeeId": 101,
+       "Name": "Alice Turner",
+       "Branch": "Chicago Headquarters",
+       "DateOfJoining": "2018-06-15",
+       "DateOfLeaving": null
+     },
+     {
+       "EmployeeId": 102,
+       "Name": "Michael O'Brien",
+       "Branch": "Chicago Headquarters",
+       "DateOfJoining": "2019-04-01",
+       "DateOfLeaving": "2024-05-25"
+     },
+     {
+       "EmployeeId": 103,
+       "Name": "Emily Chen",
+       "Branch": "Remote",
+       "DateOfJoining": "2020-01-20",
+       "DateOfLeaving": null
+     }
+  ]
+}
+                </pre>
+            </div>
+            <div class="col-md-2">
+                <h6>Generated PDF</h6>
+                <a style="width:150px" href="/Resources/Documents/SampleReport.pdf" target="_blank" class="btn btn-sm btn-outline-secondary">View PDF</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-5">
+        <h5 class="fw-semibold">🧾 Real life examples</h5>
+
+        <div class="row mt-3" style="text-align:center">
+            <div class="col-md-4 mb-3">
+                <h6>Human Resources Report</h6>
+                <a style="width:120px" href="/Resources/Templates/EmployeesList.html" target="_blank" class="btn btn-sm btn-outline-secondary">View Template</a>
+                <a style="width:120px" href="/Resources/JsonData/EmployeesListData.json" target="_blank" class="btn btn-sm btn-outline-secondary">View JSON</a>
+                <a style="width:120px" href="/Resources/Documents/EmployeeListReport.pdf" target="_blank" class="btn btn-sm btn-outline-secondary">View PDF</a>
+            </div>
+            <div class="col-md-4 mb-3">
+                <h6>Telecomunication Invoice</h6>
+                <a style="width:120px" href="/Resources/Templates/Invoice.html" target="_blank" class="btn btn-sm btn-outline-secondary">View Template</a>
+                <a style="width:120px" href="/Resources/JsonData/InvoiceData.json" target="_blank" class="btn btn-sm btn-outline-secondary">View JSON</a>
+                <a style="width:120px" href="/Resources/Documents/InvoiceReport.pdf" target="_blank" class="btn btn-sm btn-outline-secondary">View PDF</a>
+            </div>
+            <div class="col-md-4 mb-3">
+                <h6>Multiple Invoices</h6>
+                <a style="width:120px" href="/Resources/Templates/MultipleInvoices.html" target="_blank" class="btn btn-sm btn-outline-secondary">View Template</a>
+                <a style="width:120px" href="/Resources/JsonData/MultipleInvoices.json" target="_blank" class="btn btn-sm btn-outline-secondary">View JSON</a>
+                <a style="width:120px" href="/Resources/Documents/MultipleInvoicesReport.pdf" target="_blank" class="btn btn-sm btn-outline-secondary">View PDF</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<hr class="my-5" />
+
+<div class="text-center mb-5">
+    <p class="text-muted">Already have an account?</p>
+    <a href="/Account/Login" class="btn btn-outline-primary btn-lg">
+        <i class="bi bi-box-arrow-in-right"></i> Login to Dashboard
+    </a>
+</div>
+

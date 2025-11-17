@@ -1,0 +1,53 @@
+﻿@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Confirm Email";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-4">
+            <div class="card shadow">
+                <div class="card-body p-4">
+                    <h2 class="text-center mb-4">Confirm Your Email</h2>
+                    <form asp-action="ConfirmEmail" method="post">
+                        <div class="alert alert-info mb-3" role="alert">
+                            A verification code has been sent to your email. Please enter your email address again along with the code you received.
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="email" class="form-control" id="email" name="email" placeholder="name@example.com" required />
+                            <label for="email">Email address</label>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" id="code" name="code" placeholder="Verification Code" required />
+                            <label for="code">Verification Code</label>
+                        </div>
+
+                        @if (ViewBag.Error != null)
+                        {
+                            <div class="alert alert-danger" role="alert">
+                                @ViewBag.Error
+                            </div>
+                        }
+
+                        @if (ViewBag.Message != null)
+                        {
+                            <div class="alert alert-success" role="alert">
+                                @ViewBag.Message
+                            </div>
+                        }
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">Verify Email</button>
+                            <br />
+                            <button type="button" class="btn btn-outline-secondary" onclick="location.href='@Url.Action("ResendCode", "Account")?email=' + encodeURIComponent(document.getElementById('email').value)">
+                                Resend Code
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

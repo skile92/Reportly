@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Invoice - @Model.Invoice.InvoiceNumber</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 10px;
+            color: #333;
+            background-color: #f7f8fa;
+            font-size: 12px;
+        }
+        .invoice-container {
+            background-color: #fff;
+            padding: 15px 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            border-radius: 6px;
+            max-width: 1000px;
+            margin: auto;
+        }
+        header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        header img {
+            height: 50px;
+            margin-right: 15px;
+        }
+        .company-info {
+            font-size: 11px;
+            line-height: 1.3;
+            color: #555;
+        }
+        .invoice-top {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        .left-section {
+            width: 55%;
+        }
+        .bank-info, .invoice-info {
+            font-size: 11px;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+        .customer-info {
+            font-size: 14px;
+            font-weight: bold;
+            text-align: right;
+            color: #333;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        }
+        th, td {
+            padding: 6px 8px;
+            border: 1px solid #ccc;
+        }
+        th {
+            background: linear-gradient(to bottom, #e0e0e0, #c0c0c0);
+            color: #000;
+            text-align: left;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .total-row {
+            font-weight: bold;
+            background-color: #e6e6e6;
+        }
+        .bold-text {
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .info-text {
+            font-size: 11px;
+            color: #555;
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+        .bonus-table {
+            width: 50%;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        }
+        .bonus-table th {
+            background: linear-gradient(to bottom, #f0f0f0, #dcdcdc);
+        }
+        .payment-slip {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        .slip {
+            width: 48%;
+            border: 1px solid #ccc;
+            padding: 10px;
+            font-size: 11px;
+            border-radius: 4px;
+            background-color: #f9f9f9;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .slip h4 {
+            margin: 4px 0 8px 0;
+            font-size: 13px;
+            font-weight: bold;
+            color: #333;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 3px;
+        }
+        ul {
+            padding-left: 16px;
+            margin: 2px 0;
+        }
+    </style>
+</head>
+<body>
+<div class="invoice-container">
+
+    <header>
+        <div class="company-info">
+			<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4NSIgaGVpZ2h0PSI4NSI+PHBhdGggZmlsbD0iIzM5NiIgZD0iTTI5LjkwMiAxNy4xNzRhMjguMTU5IDI4LjE1OSAwIDAgMC04LjAxOSA1Ljk2MSAyNS43MTMgMjUuNzEzIDAgMCAwIDMuMzY4LS4xNTUgMzAuNjUyIDMwLjY1MiAwIDAgMSA0LjY1MS01LjgwNnptMi42NTktMS4xNTdhMzAuNTQgMzAuNTQgMCAwIDEgNy4wOTUuNDg4IDI1LjU1IDI1LjU1IDAgMCAwIDIuMjQ1LTIuMjkzYy0zLjEyMS4wNjQtNi4yNzMuNjUtOS4zNCAxLjgwNXptLTEuNDcyIDIuNjA5YTI4LjgwOCAyOC44MDggMCAwIDAtMy4zMzYgMy45NDkgMjUuOTQzIDI1Ljk0MyAwIDAgMCA0LjQ0NS0xLjM4NWwtMS4xMDktMi41NjR6bTEuNzM2LS43NDkgMS4wOTcgMi41MzdhMjUuODY1IDI1Ljg2NSAwIDAgMCAzLjc4NC0yLjMxOCAyOC41NDggMjguNTQ4IDAgMCAwLTQuODgxLS4yMTl6bTExLjQ3NC0zLjYxMWEyNy45NDcgMjcuOTQ3IDAgMCAxLTIuNDIzIDIuNzQ1IDMwLjQ3NiAzMC40NzYgMCAwIDEgMTEuNjg1IDYuMDU1IDQwLjY0MyA0MC42NDMgMCAwIDAgMy40MzMtNC44NTYgMjguNDI0IDI4LjQyNCAwIDAgMC0xMi42OTUtMy45NDR6bS0yMy45OSAxMC42OWEyOC41OTcgMjguNTk3IDAgMCAwLTUuNTg5IDEyLjA4N2MxLjk1OS4zNzkgMy45NTEuNjE5IDUuOTYuNzA0YTMwLjY2MiAzMC42NjIgMCAwIDEgMy40MzctMTIuNzY0Yy0xLjI3NS4wOC0yLjU0OC4wNjktMy44MDgtLjAyN3ptMTkuODk2LTYuNDI0YTI3LjYgMjcuNiAwIDAgMS01LjUzNCAzLjYxNWw1LjA2MiAxMS43MDVhNDAuMzA2IDQwLjMwNiAwIDAgMCAxMi41OTctOS4zNiAyOC41NzEgMjguNTcxIDAgMCAwLTEyLjEyNS01Ljk2em0tMTMuODM2IDYuMjE0YTI4LjcyMiAyOC43MjIgMCAwIDAtMy44MTQgMTMuMDM3IDQwLjIxOCA0MC4yMTggMCAwIDAgMTUuNDUyLTMuMTZMMzIuOTUgMjIuOTI4YTI3LjY3IDI3LjY3IDAgMCAxLTYuNTgxIDEuODE4em0zMi4yMTQtNS41MWE0Mi42OTUgNDIuNjk1IDAgMCAxLTMuNjEgNS4wODggMjkuOTk1IDI5Ljk5NSAwIDAgMSA2Ljg5IDkuODc3Yy4zNDMuNzk0LjY1MiAxLjU5NC45MjIgMi40YTU2LjA4OCA1Ni4wODggMCAwIDAgNS4yNTItNi4yNzQgMjguMjEzIDI4LjIxMyAwIDAgMC05LjQ1NC0xMS4wOTF6TTE0LjQwNyAzOC45MDhhMjguMzMyIDI4LjMzMiAwIDAgMCAxLjg2NCAxNC40NzJjMi42OTMuMjk3IDUuNDE5LjQwNCA4LjE1NS4zMDUtLjQ2OS0uODQ4LS45LTEuNzI1LTEuMjkzLTIuNjMyYTMwLjA4OCAzMC4wODggMCAwIDEtMi40NzctMTEuNDExIDQyLjIyNSA0Mi4yMjUgMCAwIDEtNi4yNDktLjczNHptMzkuMzI4LTEzLjE2MmE0Mi4xNTUgNDIuMTU1IDAgMCAxLTEzLjI1IDkuODQ1bDUuNTcxIDEyLjg4NGE1Ni4xNSA1Ni4xNSAwIDAgMCAxNS4yMjMtMTAuMzczIDI4LjYxNSAyOC42MTUgMCAwIDAtMS4xNDktMy4xNDcgMjguMTg4IDI4LjE4OCAwIDAgMC02LjM5NS05LjIwOXpNMjIuNTI5IDM5LjY3M2EyOC4yNzIgMjguMjcyIDAgMCAwIDIuMzMyIDEwLjYyOCAyOC40MTUgMjguNDE1IDAgMCAwIDEuNjcgMy4yNjggNTYuMDg4IDU2LjA4OCAwIDAgMCAxNy44LTQuMzI0bC01LjU3Mi0xMi44ODRhNDIuMDg0IDQyLjA4NCAwIDAgMS0xNi4yMyAzLjMxMnpNNjguOSAzMi4zMjFhNTguMzE0IDU4LjMxNCAwIDAgMS01LjUwNSA2LjM0NSAzMC4xODYgMzAuMTg2IDAgMCAxLS4wMjQgMTUuMTA2IDY5LjcxIDY5LjcxIDAgMCAwIDYuOTQ4LTUuNzZBMjguMzQgMjguMzQgMCAwIDAgNjguOSAzMi4zMjF6bS01MS43MyAyMy4wNWEyOC4yMzYgMjguMjM2IDAgMCAwIDEwLjY1OCAxMS41NjggNjkuMjY0IDY5LjI2NCAwIDAgMCA4Ljc2Ny0xLjI3MiAzMC4wNTUgMzAuMDU1IDAgMCAxLTExLjA2NC0xMC4xNCA1Ny44MjggNTcuODI4IDAgMCAxLTguMzYxLS4xNTZ6bTQ0LjY0OS0xNS4xODdhNTguMDIyIDU4LjAyMiAwIDAgMS0xNS4wMDggMTAuMDM0bDQuNTY0IDEwLjU1NWE3MC4zMjkgNzAuMzI5IDAgMCAwIDkuNTM0LTUuMjg1IDI4LjQwMiAyOC40MDIgMCAwIDAgLjkxLTE1LjMwNHpNMjcuNjk3IDU1LjM3MmEyOC4yNjggMjguMjY4IDAgMCAwIDExLjc4NSA5LjYyIDcwLjMxNyA3MC4zMTcgMCAwIDAgMTAuMTY0LTMuNDU1bC00LjU2NC0xMC41NTRhNTcuOTQ4IDU3Ljk0OCAwIDAgMS0xNy4zODUgNC4zODl6bTQxLjc2OC00LjAzOWE3MS41NDYgNzEuNTQ2IDAgMCAxLTcuMDEgNS4zOTMgMzAuNzkzIDMwLjc5MyAwIDAgMS03LjM4IDExLjM2OWM3LjA5Mi0zLjUxNyAxMi4xMTMtOS42NzcgMTQuMzktMTYuNzYyek0zMC44MzggNjguNTI3YzYuNjIyIDIuOTk3IDE0LjM2NSAzLjQ0NCAyMS42MTYuNzA4YTMwLjU3IDMwLjU3IDAgMCAxLTEzLjA5NS0yLjI2NiA3MS4zMDEgNzEuMzAxIDAgMCAxLTguNTIxIDEuNTU4em0yOC44MzEtMTAuMDE0YTcyLjQxIDcyLjQxIDAgMCAxLTcuNTQgNC4wMDNsMS43NzYgNC4xMDdjMi40LTIuMzcgNC4zNC01LjEyMiA1Ljc2NC04LjExem0tMTcuMTYzIDcuNjA5YTI4LjYxMyAyOC42MTMgMCAwIDAgOS42NjggMS4yNmwtMS43NzYtNC4xMDZhNzIuMzU5IDcyLjM1OSAwIDAgMS03Ljg5MiAyLjg0NnoiLz48cGF0aCBmaWxsPSIjOTAwIiBkPSJNNDIuNSAwQzI3Ljk5NyAwIDE1LjE4NSA3LjI5OSA3LjUxNCAxOC40MzJsOC4yMTcgNC43NkMyMS43NCAxNC44ODMgMzEuNDkxIDkuNDczIDQyLjUgOS40NzNjMTEuMDA5IDAgMjAuNzYgNS40MSAyNi43NjkgMTMuNzE5bDguMjE3LTQuNzZDNjkuODE1IDcuMjk5IDU3LjAwMyAwIDQyLjUgMHoiLz48cGF0aCBmaWxsPSIjMDY5IiBkPSJNMy4wNCAyNi43ODZBNDIuNTc4IDQyLjU3OCAwIDAgMCAwIDQyLjYzQzAgNjQuNTYyIDE2LjUzNyA4Mi42NDIgMzcuNzc4IDg1di05LjU1NkMyMS43NjcgNzMuMTQyIDkuNDQ0IDU5LjMyNCA5LjQ0NCA0Mi42M2MwLTMuODc0LjY2NC03LjU5MSAxLjg4My0xMS4wNDhMMy4wNCAyNi43ODZ6bTc4LjkyIDAtOC4yODcgNC43OTZhMzMuMTU0IDMzLjE1NCAwIDAgMSAxLjg4MyAxMS4wNDhjMCAxNi42OTQtMTIuMzIzIDMwLjUxMi0yOC4zMzQgMzIuODE0Vjg1QzY4LjQ2MyA4Mi42NDIgODUgNjQuNTYyIDg1IDQyLjYzYTQyLjU3OCA0Mi41NzggMCAwIDAtMy4wNC0xNS44NDR6Ii8+PC9zdmc+"
+			alt="Company Logo">
+            <div><strong>@Model.Company.Name</strong></div>
+            <div>Address: @Model.Company.Address</div>
+            <div>Phone: @Model.Company.Phone</div>
+            <div>Email: @Model.Company.Email</div>
+        </div>
+    </header>
+
+    <div class="invoice-top">
+        <div class="left-section">
+            <div class="bank-info">
+                <strong>Banks & Accounts:</strong>
+                <ul>
+                    @foreach (var bank in Model.Banks)
+                    {
+                        <li>@bank.Name: @bank.Account</li>
+                    }
+                </ul>
+            </div>
+
+            <div class="invoice-info">
+                <div><strong>Invoice No:</strong> @Model.Invoice.InvoiceNumber</div>
+                <div><strong>Date:</strong> @Model.Invoice.Date.ToString("yyyy-MM-dd")</div>
+                <div><strong>Billing Period:</strong> @Model.Invoice.BillingPeriod</div>
+                <div><strong>Due Date:</strong> @Model.Invoice.DueDate.ToString("yyyy-MM-dd")</div>
+                <div><strong>Contract Number:</strong> @Model.Invoice.ContractNumber</div>
+                <div><strong>Package Model:</strong> @Model.Invoice.PackageModel</div>
+                <div><strong>Customer Name:</strong> @Model.Customer.Name</div>
+                <div><strong>Customer Address:</strong> @Model.Customer.Address</div>
+            </div>
+        </div>
+
+        <div class="customer-info">
+            @Model.Customer.Name<br />
+            @Model.Customer.Address
+        </div>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Name</th>
+            <th>Unit</th>
+            <th>Amount</th>
+            <th>Price</th>
+            <th>Discount</th>
+            <th>VAT</th>
+            <th>VAT Rate</th>
+            <th>Amount without VAT</th>
+            <th>Amount with VAT</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in Model.BillingItems)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>@item.Unit</td>
+                <td>@item.Amount</td>
+                <td>@item.Price</td>
+                <td>@item.Discount</td>
+                <td>@item.VAT</td>
+                <td>@item.VATRate</td>
+                <td>@item.AmountWithoutVAT</td>
+                <td>@item.AmountWithVAT</td>
+            </tr>
+        }
+        <tr class="total-row">
+            <td colspan="8">Total amount for payment</td>
+            <td>@Model.TotalAmount</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div class="bold-text">Amount of debt from previous unpaid invoices: @Model.Invoice.PreviousDebt</div>
+
+    <div class="info-text">
+        Invoice created electronically and is valid without signature and stamp. Please settle the due payments on time to avoid service disconnection. When paying via bank transfer, make sure to enter the 'Reference Number' from the invoice. Mobile network usage fee is 1 Euro including VAT and is included in the monthly subscription price. According to Article 20 of the VAT Law, VAT is not applied to items: humanitarian number, SMS parking, NZRD services, telegraph services, and penalty interest. Complaints regarding invoice amounts can be submitted within 30 days of issuance for telecommunication services via email. Residential users can get more information by calling 123 10 000, and business users on 1230 20 000.
+    </div>
+
+    <table class="bonus-table">
+        <thead>
+        <tr>
+            <th>Bonus by Contract</th>
+            <th>Given Bonus</th>
+            <th>Used Bonus</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var bonus in Model.BonusItems)
+        {
+            <tr>
+                <td>@bonus.BonusByContract</td>
+                <td>@bonus.GivenBonus</td>
+                <td>@bonus.UsedBonus</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+
+    <div class="payment-slip">
+        <div class="slip">
+            <h4>Bank Payment Slip</h4>
+            <div>Customer Name: @Model.PaymentSlip.CustomerName</div>
+            <div>Address: @Model.PaymentSlip.Address</div>
+            <div>Billing Period: @Model.PaymentSlip.BillingPeriod</div>
+            <div>Customer Code: @Model.PaymentSlip.CustomerCode</div>
+            <div>Reference Number: @Model.PaymentSlip.ReferenceNumber</div>
+            <div>Bank Account: @Model.PaymentSlip.BankAccount</div>
+            <div>Total Amount: @Model.PaymentSlip.TotalAmount</div>
+            <div>Signature: ____________________</div>
+        </div>
+        <div class="slip">
+            <h4>Bank Payment Slip</h4>
+            <div>Customer Name: @Model.PaymentSlip.CustomerName</div>
+            <div>Address: @Model.PaymentSlip.Address</div>
+            <div>Billing Period: @Model.PaymentSlip.BillingPeriod</div>
+            <div>Customer Code: @Model.PaymentSlip.CustomerCode</div>
+            <div>Reference Number: @Model.PaymentSlip.ReferenceNumber</div>
+            <div>Bank Account: @Model.PaymentSlip.BankAccount</div>
+            <div>Total Amount: @Model.PaymentSlip.TotalAmount</div>
+            <div>Signature: ____________________</div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

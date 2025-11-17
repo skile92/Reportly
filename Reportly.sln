@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36121.58 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Reportly", "Reportly\Reportly.csproj", "{77992EEE-307F-4B70-95FF-371337CA5C89}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{77992EEE-307F-4B70-95FF-371337CA5C89}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{77992EEE-307F-4B70-95FF-371337CA5C89}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{77992EEE-307F-4B70-95FF-371337CA5C89}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{77992EEE-307F-4B70-95FF-371337CA5C89}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {6AFCF008-CCC8-4FA4-AEC9-87D11D2EDED3}
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,149 @@
+﻿@{
+    ViewData["Title"] = "Subscription";
+    Layout = "_Layout";
+}
+
+@using Reportly.Settings
+@inject PaymentSettings PaymentSettings
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+
+<input type="hidden" id="RequestVerificationToken"
+       name="__RequestVerificationToken"
+       value="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
+
+<style>
+    .payment-container {
+        display: flex;
+        justify-content: center;
+        max-width: 500px;
+        margin: 0 auto;
+    }
+    .pricing-features {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    .feature-item {
+        display: flex;
+        align-items: center;
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 12px 20px;
+        margin: 8px 0;
+        width: 100%;
+        max-width: 500px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        transition: background-color 0.3s ease;
+    }
+    .feature-item:hover {
+        background-color: #e9ecef;
+    }
+    .feature-item i {
+        font-size: 1.5rem;
+        margin-right: 12px;
+        color: #28a745;
+    }
+    .feature-text {
+        font-size: 1.1rem;
+        font-weight: 500;
+        color: #343a40;
+    }
+    .price {
+        font-size: 2rem;
+        font-weight: 600;
+    }
+
+    .custom-note {
+        padding: 15px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        margin-top: 20px;
+    }
+    .custom-note p {
+        margin: 0;
+        font-size: 0.95rem;
+    }
+    .custom-note a {
+        text-decoration: none;
+        font-weight: 500;
+    }
+    .custom-note a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h2 class="card-title mb-4">Upgrade your plan</h2>
+                    <div class="pricing-features mb-4">
+                        <div class="feature-item">
+                            <i class="bi bi-check-circle-fill"></i>
+                            <span class="feature-text">20 Templates</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="bi bi-check-circle-fill"></i>
+                            <span class="feature-text">1000 Reports</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="bi bi-check-circle-fill"></i>
+                            <span class="feature-text">Batch reports up to 25 reports at once</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="bi bi-check-circle-fill"></i>
+                            <span class="feature-text">Priority Support</span>
+                        </div>
+                    </div>
+                    <h3 class="price mb-4">$9.99<span class="text-muted">/month</span></h3>
+                    <div class="payment-container" id="paypal-button-container-@PaymentSettings.PlanId"></div>
+                    <div class="mt-4 custom-note">
+                        <p class="text-muted">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <b>Not enough?</b> Contact us on <a href="mailto:this@email.com" class="text-primary">support@reportly.com</a> for personalized plans.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.paypal.com/sdk/js?client-id=@PaymentSettings.ClientId&vault=true&intent=subscription" data-sdk-integration-source="button-factory"></script>
+<script>
+    paypal.Buttons({
+        style: {
+            shape: 'rect',
+            color: 'gold',
+            layout: 'vertical',
+            label: 'subscribe'
+        },
+        createSubscription: function(data, actions) {
+          return actions.subscription.create({
+            plan_id: '@PaymentSettings.PlanId'
+          });
+        },
+        onApprove: function(data, actions) {
+          const token = document.getElementById("RequestVerificationToken").value;
+
+          fetch('/Payment/SaveSubscription', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': token
+                },
+                body: JSON.stringify({
+                    subscriptionId: data.subscriptionID
+                })
+            }).then(response => {
+                if (response.ok) {
+                    window.location.href = "/Payment/Success";
+                } else {
+                    alert("There was a problem saving the subscription.");
+                }
+            });
+        }
+    }).render('#paypal-button-container-@PaymentSettings.PlanId');
+</script>

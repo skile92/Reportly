@@ -1,0 +1,208 @@
+﻿@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Documentation";
+}
+
+<div class="container my-5">
+    <h1 class="mb-4">Documentation</h1>
+
+    <!-- Templates Section -->
+    <section class="mb-5">
+        <h2>1. Templates</h2>
+        <p>
+            Templates are written using Razor-like syntax (similar to <code>.cshtml</code> files).
+            You can define dynamic content using <code>@@</code> expressions, loops, and conditions.
+            Your template will receive data in the form of a model (JSON object), but you should <strong>avoid declaring the model type</strong> at the top (e.g., <code>@@model MyModel</code> should be omitted).
+            You can access property by the key word @@Model.NameOfProperty.
+            Each template should be uploaded by its unique name. Name will be used to specify template in /Report and /Reports endpoints.
+        </p>
+
+        <h5 class="mt-4">✔ Example: foreach loop</h5>
+        <pre><code class="language-cshtml">
+&lt;ul&gt;
+@@foreach (var item in Model.Items)
+{
+    &lt;li&gt;@@item.Name - @@item.Price&lt;/li&gt;
+}
+&lt;/ul&gt;
+        </code></pre>
+
+        <h5 class="mt-4">✔ Example: conditional logic</h5>
+        <pre><code class="language-cshtml">
+@@if (Model.IsPaid)
+{
+    &lt;p&gt;Thank you for your payment.&lt;/p&gt;
+}
+else
+{
+    &lt;p&gt;Payment is pending.&lt;/p&gt;
+}
+        </code></pre>
+
+        <h5 class="mt-4">✔ Styling</h5>
+        <p>
+            You can use inline styles or embed CSS in a <code>&lt;style&gt;</code> tag inside your template:
+        </p>
+        <pre><code class="language-html">
+&lt;style&gt;
+    .title {
+        font-size: 24px;
+        font-weight: bold;
+        color: #333;
+    }
+&lt;/style&gt;
+
+&lt;div class="title"&gt;Invoice&lt;/div&gt;
+        </code></pre>
+
+        <h5 class="mt-4">✔ Images</h5>
+        <ul>
+            <li>You can use <strong>public image URLs</strong> in your templates:  
+                <code>&lt;img src="https://yourdomain.com/image.png" /&gt;</code>
+            </li>
+            <li>You can also <strong>embed Base64 images</strong> directly in HTML using data URIs.</li>
+        </ul>
+        <pre><code class="language-html">
+&lt;img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA..." /&gt;
+        </code></pre>
+
+        <p>
+            Looking for code examples? See the <a href="/#examples" class="text-primary">Examples section on the Home page</a>.
+        </p>
+    </section>
+
+    <!-- Endpoints Section -->
+    <section>
+        <h2 class="mb-4">2. Endpoints</h2>
+
+        <p>For swagger documentation click <a href="/Swagger" class="text-primary">here</a>.</p>
+
+        <p>To generate reports, use the following HTTP POST endpoints. You must include your API key in the <strong>Authorization</strong> header.</p>
+
+        <div class="alert alert-warning">
+            <strong>Authorization:</strong> <code>YOUR_API_KEY</code><br />
+            <strong>Content-Type:</strong> <code>application/json</code>
+        </div>
+
+        <!-- Single Report Endpoint -->
+        <div class="border p-4 rounded mb-5" style="background-color: #f9f9f9;">
+            <h4 class="mb-3">📄 Single Report</h4>
+
+            <p><strong>POST</strong> <code>/api/report</code></p>
+
+            <h6 class="mt-3">🔸 Description</h6>
+            <p>Generates a single PDF document using a specified template and data object.</p>
+
+            <h6 class="mt-3">🔸 Request Body</h6>
+            <table class="table table-sm table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th>Field</th>
+                        <th>Type</th>
+                        <th>Required</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>templateName</code></td>
+                        <td>string</td>
+                        <td>Yes</td>
+                        <td>Name of the saved template</td>
+                    </tr>
+                    <tr>
+                        <td><code>templateData</code></td>
+                        <td>object</td>
+                        <td>Yes</td>
+                        <td>JSON object passed to the template</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h6 class="mt-3">🔸 Example Request</h6>
+            <pre><code class="language-json">
+POST /api/report
+Authorization: YOUR_API_KEY
+Content-Type: application/json
+
+{
+  "templateName": "Invoice",
+  "templateData": {
+    "Customer": "John Doe",
+    "Total": 199.99,
+    "IsPaid": true
+  }
+}
+        </code></pre>
+
+            <h6 class="mt-3">🔸 Response</h6>
+            <p><code>200 OK</code> — Returns a PDF file (<code>application/pdf</code>)</p>
+        </div>
+
+        <!-- Multiple Reports Endpoint -->
+        <div class="border p-4 rounded" style="background-color: #f9f9f9;">
+            <h4 class="mb-3">📄 Batch Reports</h4>
+
+            <p><strong>POST</strong> <code>/api/reports</code></p>
+
+            <h6 class="mt-3">🔸 Description</h6>
+            <p>Generates a multi-page PDF by rendering the same template multiple times with different data objects.</p>
+
+            <h6 class="mt-3">🔸 Request Body</h6>
+            <table class="table table-sm table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th>Field</th>
+                        <th>Type</th>
+                        <th>Required</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>templateName</code></td>
+                        <td>string</td>
+                        <td>Yes</td>
+                        <td>Name of the saved template</td>
+                    </tr>
+                    <tr>
+                        <td><code>templateData</code></td>
+                        <td>array of objects</td>
+                        <td>Yes</td>
+                        <td>
+                            A list of data objects (each one rendered as a page).<br />
+                            <strong>Maximum:</strong> 25 items
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h6 class="mt-3">🔸 Example Request</h6>
+            <pre><code class="language-json">
+POST /api/reports
+Authorization: YOUR_API_KEY
+Content-Type: application/json
+
+{
+  "templateName": "Invoice",
+  "templateData": [
+    {
+      "Customer": "Alice Smith",
+      "Total": 120.00,
+      "IsPaid": true
+    },
+    {
+      "Customer": "Bob Johnson",
+      "Total": 85.50,
+      "IsPaid": false
+    }
+  ]
+}
+        </code></pre>
+
+            <h6 class="mt-3">🔸 Response</h6>
+            <p><code>200 OK</code> — Returns a PDF file (<code>application/pdf</code>) with multiple pages</p>
+        </div>
+    </section>
+
+</div>

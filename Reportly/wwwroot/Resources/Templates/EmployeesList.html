@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Department-wise Employee List</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-size: 12px;
+            color: #333;
+            background-color: #fff;
+            margin: 40px;
+        }
+
+        header, footer {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 20px;
+            margin: 0;
+        }
+
+        header .meta {
+            margin-top: 5px;
+            font-size: 11px;
+            color: #666;
+        }
+
+        .department {
+            margin-bottom: 30px;
+        }
+
+        .department h2 {
+            font-size: 14px;
+            border-left: 4px solid #999;
+            padding-left: 10px;
+            margin-bottom: 10px;
+            color: #444;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            page-break-inside: avoid;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 6px 8px;
+            text-align: left;
+            width: 20%;
+            word-wrap: break-word;
+        }
+
+        th {
+            background-color: #eee;
+            color: #333;
+            font-weight: 600;
+        }
+
+        footer {
+            border-top: 1px solid #ccc;
+            padding-top: 10px;
+            margin-top: 40px;
+            font-size: 11px;
+            color: #555;
+        }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>@Model.Company.Name</h1>
+    <div class="meta">
+        Location: @Model.Company.Location |
+        Phone: @Model.Company.Phone |
+        Email: @Model.Company.Email<br />
+        Report Date: @Model.ReportDate.ToString("dd MMMM yyyy")
+    </div>
+</header>
+
+@foreach (var dept in Model.Departments)
+{
+    <div class="department">
+        <h2>@dept.DepartmentName</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Emp ID</th>
+                <th>Name</th>
+                <th>Branch</th>
+                <th>Date of Joining</th>
+                <th>Date of Leaving</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var emp in dept.Employees)
+            {
+                <tr>
+                    <td>@emp.EmployeeId</td>
+                    <td>@emp.Name</td>
+                    <td>@emp.Branch</td>
+                    <td>@emp.DateOfJoining.ToString("dd-MM-yyyy")</td>
+                    <td>@(emp.DateOfLeaving?.ToString("dd-MM-yyyy") ?? "—")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+
+<footer>
+    © @Model.ReportDate.ToString("yyyy") @Model.Company.Name — Confidential HR Document
+</footer>
+
+</body>
+</html>
