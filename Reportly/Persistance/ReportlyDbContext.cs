@@ -10,6 +10,7 @@ public class ReportlyDbContext : DbContext
     public DbSet<Statistic> Statistics { get; set; }
     public DbSet<Template> Templates { get; set; }
     public DbSet<Payment> Payments { get; set; }
+    public DbSet<LicenceKey> LicenceKeys { get; set; }
 
     public ReportlyDbContext(DbContextOptions<ReportlyDbContext> options) : base(options)
     {
@@ -22,5 +23,6 @@ public class ReportlyDbContext : DbContext
         modelBuilder.Entity<Statistic>().ToTable("Statistic");
         modelBuilder.Entity<Template>().ToTable("Template");
         modelBuilder.Entity<Payment>().ToTable("Payment");
+        modelBuilder.Entity<LicenceKey>().ToTable("LicenceKey");
     }
 }

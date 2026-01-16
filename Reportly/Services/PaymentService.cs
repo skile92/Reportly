@@ -25,6 +25,30 @@ public class PaymentService : IPaymentService
         _httpClient = new HttpClient();
     }
 
+    public async Task EnterLicenceKeyAsync(string licenceKey)
+    {
+        var key = await _context.LicenceKeys
+            .FirstOrDefaultAsync(x => x.Key == licenceKey && x.IsActive && x.UserId == null);
+
+        if(key == null)
+            throw new DomainErrorException("Invalid licence key.");
+
+        var userId = _userAccessor.GetCurrentUserId();
+
+        var user = await _context.ApplicationUsers
+            .FirstAsync(u => u.UserId == userId);
+
+        user.IsTrial = false;
+        user.ValidUntil = DateTime.UtcNow.AddYears(1);
+        user.PaymentFailed = false;
+        user.ReportCount = 0;
+        user.RenewedAt = DateTime.UtcNow;
+
+        key.UserId = userId;
+
+        await _context.SaveChangesAsync();
+    }
+
     public async Task SaveSubscriptionAsync(string subscriptionId)
     {
         var userId = _userAccessor.GetCurrentUserId();
@@ -34,6 +58,32 @@ public class PaymentService : IPaymentService
 
         user.IsTrial = false;
         user.ValidUntil = DateTime.UtcNow.AddMonths(1);
+        user.RenewedAt = DateTime.UtcNow;
+        user.PaymentFailed = false;
+        user.ReportCount = 0;
+
+        var payment = new Entities.Payment
+        {
+            UserId = userId,
+            SubscriptionId = subscriptionId,
+            IsActive = true
+        };
+
+        await _context.Payments.AddAsync(payment);
+
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task SaveYearlySubscriptionAsync(string subscriptionId)
+    {
+        var userId = _userAccessor.GetCurrentUserId();
+
+        var user = await _context.ApplicationUsers
+            .FirstAsync(u => u.UserId == userId);
+
+        user.IsTrial = false;
+        user.ValidUntil = DateTime.UtcNow.AddYears(1);
+        user.RenewedAt = DateTime.UtcNow;
         user.PaymentFailed = false;
         user.ReportCount = 0;
 

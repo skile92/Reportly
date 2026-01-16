@@ -19,6 +19,8 @@ public class ExtendSubscriptionJob : BackgroundService
         {
             try
             {
+                await ResetReportCountAsync(stoppingToken);
+
                 await ExtendSubscriptionAsync(stoppingToken);
             }
             catch (Exception ex)
@@ -32,6 +34,29 @@ public class ExtendSubscriptionJob : BackgroundService
         }
     }
 
+    private async Task ResetReportCountAsync(CancellationToken stoppingToken)
+    {
+        //reset each first of the month
+        if (DateTime.UtcNow.Day != 1)
+            return;
+
+        using (var scope = _serviceProvider.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<ReportlyDbContext>();
+
+            var users = await context.ApplicationUsers
+                .Where(x => !x.IsTrial && x.ReportCount > 0 && x.ValidUntil > DateTime.UtcNow)
+                .ToListAsync(stoppingToken);
+
+            foreach (var user in users)
+            {
+                user.ReportCount = 0;                
+            }
+
+            await context.SaveChangesAsync();
+        }
+    }
+
     private async Task ExtendSubscriptionAsync(CancellationToken stoppingToken)
     {
         using (var scope = _serviceProvider.CreateScope())
@@ -39,9 +64,9 @@ public class ExtendSubscriptionJob : BackgroundService
             var context = scope.ServiceProvider.GetRequiredService<ReportlyDbContext>();
             var paymentService = scope.ServiceProvider.GetRequiredService<IPaymentService>();
 
-            //gets user that are expected to expire in +/- 5 days
+            //gets user that are expected to expire in +/- 3 days
             var users = await context.ApplicationUsers
-                .Where(x => !x.IsTrial && x.ValidUntil >= DateTime.UtcNow.AddDays(-5) && x.ValidUntil <= DateTime.UtcNow.AddDays(5))
+                .Where(x => !x.IsTrial && x.ValidUntil >= DateTime.UtcNow.AddDays(-3) && x.ValidUntil <= DateTime.UtcNow.AddDays(3))
                 .ToListAsync(stoppingToken);
 
             var payments = await context.Payments
@@ -51,6 +76,9 @@ public class ExtendSubscriptionJob : BackgroundService
             foreach (var user in users)
             {
                 var subscriptionId = payments.FirstOrDefault(x => x.UserId == user.UserId)?.SubscriptionId;
+
+                if (subscriptionId == null)
+                    continue;
 
                 var paymentDetails = await paymentService.GetSubscriptionDetailsAsync(subscriptionId);
 
@@ -68,9 +96,10 @@ public class ExtendSubscriptionJob : BackgroundService
                     user.ValidUntil = paymentDetails.NextBillingTime;
                     user.RenewedAt = DateTime.UtcNow;
                     user.PaymentFailed = false;
-                    user.ReportCount = 0;
                 }
             }
+
+            await context.SaveChangesAsync();
         }
     }
 }

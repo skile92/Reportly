@@ -44,6 +44,8 @@ builder.Services.AddScoped<IAdministrationService, AdministrationService>();
 builder.Services.AddScoped<IAccountService, AccountService>();
 builder.Services.AddScoped<IPaymentService, PaymentService>();
 builder.Services.AddScoped(x => x.GetRequiredService<IOptions<PaymentSettings>>().Value);
+
+//TODO: uncomment in production
 builder.Services.AddHostedService<ExtendSubscriptionJob>();
 
 builder.Services.AddDbContext<ReportlyDbContext>(options =>

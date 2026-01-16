@@ -75,10 +75,10 @@
 
 <div class="container mt-4">
     <div class="row justify-content-center">
-        <div class="col-md-8">
+        <div class="col-md-6">
             <div class="card">
                 <div class="card-body text-center">
-                    <h2 class="card-title mb-4">Upgrade your plan</h2>
+                    <h2 class="card-title mb-4">Monthly plan</h2>
                     <div class="pricing-features mb-4">
                         <div class="feature-item">
                             <i class="bi bi-check-circle-fill"></i>
@@ -99,6 +99,7 @@
                     </div>
                     <h3 class="price mb-4">$9.99<span class="text-muted">/month</span></h3>
                     <div class="payment-container" id="paypal-button-container-@PaymentSettings.PlanId"></div>
+
                     <div class="mt-4 custom-note">
                         <p class="text-muted">
                             <i class="bi bi-info-circle me-2"></i>
@@ -108,11 +109,77 @@
                 </div>
             </div>
         </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h2 class="card-title mb-4">Yearly plan</h2>
+                    <div class="pricing-features mb-4">
+                        <div class="feature-item">
+                            <i class="bi bi-check-circle-fill"></i>
+                            <span class="feature-text">20 Templates</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="bi bi-check-circle-fill"></i>
+                            <span class="feature-text">1000 Reports per month</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="bi bi-check-circle-fill"></i>
+                            <span class="feature-text">Batch reports up to 25 reports at once</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="bi bi-check-circle-fill"></i>
+                            <span class="feature-text">Priority Support</span>
+                        </div>
+                    </div>
+                    <h3 class="price mb-4">$99.99<span class="text-muted">/year</span></h3>
+                    <div class="payment-container" id="paypal-button-container-@PaymentSettings.YearlyPlanId"></div>
+
+                    <div class="pricing-features mb-4">
+                        <button class="feature-item justify-content-center" data-bs-toggle="modal" data-bs-target="#enterLicenceKeyModal">
+                            <span class="feature-text">Have a Promo or Licence Code?</span>
+                        </button>
+                    </div>
+
+                    <div class="mt-4 custom-note">
+                        <p class="text-muted">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <b>Not enough?</b> Contact us on <a href="mailto:this@email.com" class="text-primary">support@reportly.com</a> for personalized plans.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Enter Licence Key Modal -->
+<div class="modal fade" id="enterLicenceKeyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="/Payment/EnterLicenceKey">
+                <div class="modal-header">
+                    <h5 class="modal-title">Promo or Licence Code</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <input type="text" class="form-control" id="licenceKey" name="licenceKey" placeholder="Enter your code" required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">Enter</button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 
 <script src="https://www.paypal.com/sdk/js?client-id=@PaymentSettings.ClientId&vault=true&intent=subscription" data-sdk-integration-source="button-factory"></script>
 <script>
+    //monthly plan
     paypal.Buttons({
         style: {
             shape: 'rect',
@@ -146,4 +213,39 @@
             });
         }
     }).render('#paypal-button-container-@PaymentSettings.PlanId');
+
+     //yearly plan
+    paypal.Buttons({
+        style: {
+            shape: 'rect',
+            color: 'gold',
+            layout: 'vertical',
+            label: 'subscribe'
+        },
+        createSubscription: function(data, actions) {
+          return actions.subscription.create({
+            plan_id: '@PaymentSettings.YearlyPlanId'
+          });
+        },
+        onApprove: function(data, actions) {
+          const token = document.getElementById("RequestVerificationToken").value;
+
+          fetch('/Payment/SaveSubscription', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': token
+                },
+                body: JSON.stringify({
+                    subscriptionId: data.subscriptionID
+                })
+            }).then(response => {
+                if (response.ok) {
+                    window.location.href = "/Payment/Success";
+                } else {
+                    alert("There was a problem saving the subscription.");
+                }
+            });
+        }
+    }).render('#paypal-button-container-@PaymentSettings.YearlyPlanId');
 </script>

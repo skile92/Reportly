@@ -36,4 +36,27 @@ public class PaymentController : Controller
 
         return Ok();
     }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveYearlySubscription([FromBody] SubscriptionCommand command)
+    {
+        if (string.IsNullOrEmpty(command.SubscriptionId))
+            return BadRequest();
+
+        await _paymentService.SaveSubscriptionAsync(command.SubscriptionId);
+
+        return Ok();
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> EnterLicenceKey(string licenceKey)
+    {
+        if (string.IsNullOrEmpty(licenceKey))
+            return BadRequest();
+
+        await _paymentService.EnterLicenceKeyAsync(licenceKey);
+
+        return RedirectToAction("Success");
+    }
 }
