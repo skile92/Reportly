@@ -44,7 +44,7 @@ public class PaymentController : Controller
         if (string.IsNullOrEmpty(command.SubscriptionId))
             return BadRequest();
 
-        await _paymentService.SaveSubscriptionAsync(command.SubscriptionId);
+        await _paymentService.SaveYearlySubscriptionAsync(command.SubscriptionId);
 
         return Ok();
     }

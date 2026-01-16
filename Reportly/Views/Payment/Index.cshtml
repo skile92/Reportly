@@ -230,7 +230,7 @@
         onApprove: function(data, actions) {
           const token = document.getElementById("RequestVerificationToken").value;
 
-          fetch('/Payment/SaveSubscription', {
+          fetch('/Payment/SaveYearlySubscription', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
