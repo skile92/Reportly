@@ -10,33 +10,35 @@
     <section class="mb-5">
         <h2>1. Templates</h2>
         <p>
-            Templates are written using Razor-like syntax (similar to <code>.cshtml</code> files).
-            You can define dynamic content using <code>@@</code> expressions, loops, and conditions.
-            Your template will receive data in the form of a model (JSON object), but you should <strong>avoid declaring the model type</strong> at the top (e.g., <code>@@model MyModel</code> should be omitted).
-            You can access property by the key word @@Model.NameOfProperty.
+            Templates are HTML files that use <a href="https://shopify.github.io/liquid/" class="text-primary">Liquid</a> syntax.
+            Use <code>{{ }}</code> to print a value, and <code>{% %}</code> for loops and conditions.
+            Your template receives your JSON data as <code>Model</code>, so you can print a property with <code>{{ Model.NameOfProperty }}</code>.
+            Property names must match your JSON exactly, including capital letters.
             Each template should be uploaded by its unique name. Name will be used to specify template in /Report and /Reports endpoints.
         </p>
 
-        <h5 class="mt-4">✔ Example: foreach loop</h5>
-        <pre><code class="language-cshtml">
+        <h5 class="mt-4">✔ Example: loop</h5>
+        <pre><code class="language-liquid">
 &lt;ul&gt;
-@@foreach (var item in Model.Items)
-{
-    &lt;li&gt;@@item.Name - @@item.Price&lt;/li&gt;
-}
+{% for item in Model.Items %}
+    &lt;li&gt;{{ item.Name }} - {{ item.Price }}&lt;/li&gt;
+{% endfor %}
 &lt;/ul&gt;
         </code></pre>
 
         <h5 class="mt-4">✔ Example: conditional logic</h5>
-        <pre><code class="language-cshtml">
-@@if (Model.IsPaid)
-{
+        <pre><code class="language-liquid">
+{% if Model.IsPaid %}
     &lt;p&gt;Thank you for your payment.&lt;/p&gt;
-}
-else
-{
+{% else %}
     &lt;p&gt;Payment is pending.&lt;/p&gt;
-}
+{% endif %}
+        </code></pre>
+
+        <h5 class="mt-4">✔ Example: dates and missing values</h5>
+        <pre><code class="language-liquid">
+{{ Model.DueDate | date: "%d-%m-%Y" }}
+{{ Model.Note | default: "—" }}
         </code></pre>
 
         <h5 class="mt-4">✔ Styling</h5>
@@ -56,12 +58,10 @@ else
         </code></pre>
 
         <h5 class="mt-4">✔ Images</h5>
-        <ul>
-            <li>You can use <strong>public image URLs</strong> in your templates:  
-                <code>&lt;img src="https://yourdomain.com/image.png" /&gt;</code>
-            </li>
-            <li>You can also <strong>embed Base64 images</strong> directly in HTML using data URIs.</li>
-        </ul>
+        <p>
+            <strong>Embed Base64 images</strong> directly in HTML using data URIs.
+            Links to images, fonts or styles on other websites don't work, and neither do scripts.
+        </p>
         <pre><code class="language-html">
 &lt;img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA..." /&gt;
         </code></pre>

@@ -22,7 +22,7 @@
     <div class="col-md-10 col-lg-8">
         <h2 class="h4 fw-semibold mb-3 mt-5">How it Works</h2>
         <p class="text-muted">
-            1. Design your report template using intuitive Razor (CSHTML) syntax.<br />
+            1. Design your report template using simple Liquid syntax.<br />
             2. Send your JSON data to our API endpoint.<br />
             3. Receive a downloadable, styled PDF in seconds. <br /><br />
             <a href="/Home/Documentation" class="btn btn-outline-primary btn-sm">View Documentation</a>
@@ -46,7 +46,7 @@
             <div class="card shadow-sm p-4 h-100">
                 <h5 class="fw-bold mb-3">Help with Templates</h5>
                 <p class="text-muted">
-                    Having trouble creating a Razor template? See the examples in the documentation.
+                    Having trouble creating a template? See the examples in the documentation.
                 </p>
                 <a href="/Home/Documentation" class="btn btn-outline-primary btn-sm">View Documentation</a>
             </div>
@@ -94,7 +94,7 @@
         <h5 class="fw-semibold">🧾 Simple report</h5>
         <div class="row mt-3">
             <div class="col-md-5">
-                <h6>Template (CSHTML)</h6>
+                <h6>Template (Liquid)</h6>
                 <pre class="bg-light p-3 rounded small overflow-auto" style="max-height: 300px;">
                     <code>
 &lt;!DOCTYPE html&gt;
@@ -106,9 +106,9 @@
 &lt;body&gt;
 
 &lt;header&gt;
-    &lt;h1&gt;@@Model.CompanyName&lt;/h1&gt;
+    &lt;h1&gt;{{ Model.CompanyName }}&lt;/h1&gt;
     &lt;div class="meta"&gt;
-        Location: @@Model.CompanyLocation
+        Location: {{ Model.CompanyLocation }}
     &lt;/div&gt;
 &lt;/header&gt;
 
@@ -123,20 +123,19 @@
         &lt;/tr&gt;
     &lt;/thead&gt;
     &lt;tbody&gt;
-        @@foreach (var emp in Model.Employees)
-        {
+        {% for emp in Model.Employees %}
             &lt;tr&gt;
-                &lt;td&gt;@@emp.EmployeeId&lt;/td&gt;
+                &lt;td&gt;{{ emp.EmployeeId }}&lt;/td&gt;
                                         
-                &lt;td&gt;@@emp.Name&lt;/td&gt;
+                &lt;td&gt;{{ emp.Name }}&lt;/td&gt;
                                         
-                &lt;td&gt;@@emp.Branch&lt;/td&gt;
+                &lt;td&gt;{{ emp.Branch }}&lt;/td&gt;
                                         
-                &lt;td&gt;@@emp.DateOfJoining.ToString("dd-MM-yyyy")&lt;/td&gt;
+                &lt;td&gt;{{ emp.DateOfJoining | date: "%d-%m-%Y" }}&lt;/td&gt;
                                         
-                &lt;td&gt;@@(emp.DateOfLeaving?.ToString("dd-MM-yyyy") ?? "—")&lt;/td&gt;
+                &lt;td&gt;{{ emp.DateOfLeaving | date: "%d-%m-%Y" | default: "—" }}&lt;/td&gt;
             &lt;/tr&gt;
-        }
+        {% endfor %}
     &lt;/tbody&gt;
 &lt;/table&gt;
 

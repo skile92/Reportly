@@ -63,7 +63,7 @@ public class AdministrationService : IAdministrationService
 
     public async Task AddTemplateAsync(CreateTemplateCommand command)
     {
-        command.TemplateName = command.TemplateName + ".cshtml";
+        command.TemplateName = command.TemplateName + ".liquid";
 
         var userId = _userAccessor.GetCurrentUserId();
         var templateCount = await _context.Templates.CountAsync(x => x.UserId == userId);
@@ -92,7 +92,7 @@ public class AdministrationService : IAdministrationService
     public async Task UploadTemplateAsync(Stream stream, string name)
     {
         var userId = _userAccessor.GetCurrentUserId();
-        var key = userId + "/" + name + ".cshtml";
+        var key = userId + "/" + name + ".liquid";
 
         var exists = await _context.Templates.AnyAsync(t => t.UserId == userId && t.Name == name);
         if (exists)

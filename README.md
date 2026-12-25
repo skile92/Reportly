@@ -1,36 +1,32 @@
 # GoReportly
 
-Turn JSON data into PDF reports. You write a report template once in Razor (`.cshtml`), upload it, and then send JSON to an HTTP API to get a finished PDF back.
+Turn JSON data into PDF reports. You write a report template once in HTML with [Liquid](https://shopify.github.io/liquid/) tags, upload it, and then send JSON to an HTTP API to get a finished PDF back.
 
 ![How it works: a template and JSON go in, a PDF comes out](Reportly/wwwroot/Resources/Images/ReportlyProcess.png)
 
 > **Project status:** the hosted GoReportly service has been shut down. The code is shared as it is and is not actively maintained.
 
-## ⚠️ Security warning: read this first
+## Security
 
-**Templates run as code on the server. Never let people you don't trust upload templates.**
+Templates are uploaded by users, so the app treats them as unsafe:
 
-Razor templates are compiled and executed as C#. Anyone who can upload a template can run commands on your server and read its settings, including your AWS keys and database password.
+- **Templates can't run code.** They are written in Liquid, which can only read the JSON sent with the request. They can't open files or run commands.
+- **Templates have limits** on their length, nesting, output size and running time.
+- **Chrome is locked down** while it makes the PDF: its sandbox is on, scripts are off, and it can't open any address.
 
-**Do not put this app on the public internet as it is.** Sign-up is open, so anyone who can reach the app could create an account and upload a template.
+> ⚠️ **Don't run older versions of this code.** Earlier commits used Razor templates, which run as C# on the server. Anyone who could upload a template could take over the server.
 
-If you run it:
+Known problems to fix before you open this app to the public:
 
-- Keep it on a private network, for people you trust.
-- Turn off self-registration in your Cognito user pool and create the users yourself.
-- Use an AWS key that can only access the template bucket, and a database user that can only access this database.
-- Run it on a server or container that holds nothing else important.
-
-Other known problems:
-
-- Chrome runs with its sandbox turned off, and templates can load any address the server can reach, including private ones.
 - Subscription IDs are saved without being checked with PayPal, so don't rely on the payment pages to take real payments.
+- Anyone can sign up, and there is no limit on how often someone can call the app.
+- The code has not had an independent security review.
 
-To make the app safe for public use, replace RazorLight with a template engine that can't run code, such as [Scriban](https://github.com/scriban/scriban) or [Fluid](https://github.com/sebastienros/fluid), and block network access while the PDF is created.
+Use an AWS key that can only access the template bucket, and a database user that can only access this database.
 
 ## Features
 
-- PDF reports from Razor templates with loops, conditions, CSS and images
+- PDF reports from HTML templates with loops, conditions, CSS and embedded images
 - Single reports, or up to 25 in one PDF
 - Web dashboard to upload, download and delete templates
 - An API key for each user
@@ -39,7 +35,7 @@ To make the app safe for public use, replace RazorLight with a template engine t
 
 ## Built with
 
-ASP.NET Core 8, RazorLight, PuppeteerSharp (headless Chrome), PostgreSQL with Entity Framework Core, Amazon S3 for templates, Amazon Cognito for sign-in, and PayPal subscriptions (optional).
+ASP.NET Core 8, [Fluid](https://github.com/sebastienros/fluid) (Liquid templates), PuppeteerSharp (headless Chrome), PostgreSQL with Entity Framework Core, Amazon S3 for templates, Amazon Cognito for sign-in, and PayPal subscriptions (optional).
 
 ## Setup
 
@@ -149,33 +145,47 @@ The app itself only serves plain HTTP. Put it behind a reverse proxy with HTTPS 
 
 ### Or run it with Docker
 
-Put the settings in a file **outside this repository**, one `NAME=value` per line without quotes. Then:
+1. Put the settings in a file **outside this repository**, one `NAME=value` per line without quotes.
+2. In the same folder, save this permission file, which was made by the Playwright project. Docker blocks Chrome's sandbox by default, so the app won't start without it.
 
-```
-cd Reportly
-docker build -t goreportly .
-docker run -p 127.0.0.1:80:80 --env-file /path/to/goreportly.env goreportly
-```
+   ```
+   curl -o chrome-seccomp.json https://raw.githubusercontent.com/microsoft/playwright/ae935a43d9e376e4759548f6b3c6905c7b282333/utils/docker/seccomp_profile.json
+   ```
+
+3. Build the image from this repository:
+
+   ```
+   docker build -t goreportly Reportly
+   ```
+
+4. Run it from the folder with your two files:
+
+   ```
+   docker run -p 127.0.0.1:80:80 --security-opt seccomp=chrome-seccomp.json --env-file goreportly.env goreportly
+   ```
 
 Inside the container, `localhost` means the container itself, so use your database server's address in `ConnectionString`.
+
+If you see `No usable sandbox!`, your server doesn't allow Chrome's sandbox. You can turn it off with `Pdf__ChromeSandbox=false`, but this makes the app less safe.
 
 ## Using it
 
 1. Sign up, confirm your email and log in.
-2. On the dashboard, upload a template (`.html` or `.cshtml`) and give it a name.
+2. On the dashboard, upload a template (`.html` or `.liquid`) and give it a name.
 3. Copy your API key from the dashboard and call the API.
 
 A template reads your JSON through `Model`:
 
 ```html
-<h1>Invoice for @Model.Customer</h1>
+<h1>Invoice for {{ Model.Customer }}</h1>
 <ul>
-@foreach (var item in Model.Items)
-{
-    <li>@item.Name: @item.Price</li>
-}
+{% for item in Model.Items %}
+    <li>{{ item.Name }}: {{ item.Price }}</li>
+{% endfor %}
 </ul>
 ```
+
+Property names must match your JSON exactly, including capital letters. Images must be embedded as data URIs, because links to other websites are blocked.
 
 ### One report
 

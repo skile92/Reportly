@@ -46,11 +46,11 @@ public class DashboardController : Controller
         }
 
         // Optional: validate file extension
-        var allowedExtensions = new[] { ".html", ".cshtml" };
+        var allowedExtensions = new[] { ".html", ".liquid" };
         var extension = Path.GetExtension(templateFile.FileName).ToLower();
         if (!Array.Exists(allowedExtensions, e => e == extension))
         {
-            ModelState.AddModelError("", "Invalid file type. Only .html and .cshtml are allowed.");
+            ModelState.AddModelError("", "Invalid file type. Only .html and .liquid are allowed.");
             return RedirectToAction("Index");
         }
         using (var stream = templateFile.OpenReadStream())

@@ -14,6 +14,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.Configure<AwsCognitoSettings>(builder.Configuration.GetSection("AwsCognito"));
 builder.Services.Configure<AwsStorageSettings>(builder.Configuration.GetSection("AwsStorage"));
 builder.Services.Configure<PaymentSettings>(builder.Configuration.GetSection("Payment"));
+builder.Services.Configure<PdfSettings>(builder.Configuration.GetSection("Pdf"));
 
 // Configure Cognito Authentication
 var cognitoSettings = builder.Configuration.GetSection("AwsCognito").Get<AwsCognitoSettings>();

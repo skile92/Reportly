@@ -42,6 +42,12 @@ RUN apt-get update && apt-get install -y \
 # Copy published output
 COPY --from=build /app/publish .
 
+# Chrome is downloaded into this folder when the app starts
+RUN chown app /app
+
+# Don't run as root. Chrome's sandbox needs a normal user too.
+USER app
+
 # Expose port 80
 EXPOSE 80
 

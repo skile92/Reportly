@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Newtonsoft.Json;
-using RazorLight;
 using Reportly.Entities;
+using Reportly.Helpers;
 using Reportly.Infrastructure;
 using Reportly.Models;
 using Reportly.Persistance;
@@ -15,7 +14,6 @@ public class ReportService : IReportService
     private readonly IPdfConverter _pdfConverter;
     private readonly ReportlyDbContext _context;
     private readonly IUserAccessor _userAccessor;
-    private readonly RazorLightEngine _engine;
     private int MaxReportNumber = 1000; //TODO: move this to settings
     private int MaxNumberOfPages = 25; //TODO: move this to settings
 
@@ -25,10 +23,6 @@ public class ReportService : IReportService
         _pdfConverter = pdfConverter;
         _context = context;
         _userAccessor = userAccessor;
-
-        _engine = new RazorLightEngineBuilder()
-            .UseMemoryCachingProvider()
-            .Build();
     }
 
     public async Task<byte[]> GetAsync(GetReportsRequest request)
@@ -46,23 +40,21 @@ public class ReportService : IReportService
         if (user.ReportCount > MaxReportNumber)
             throw new DomainErrorException("You have reached the maximum number of reports allowed. Upgrade your subscription to proceed.");
 
-        var key = $"{user.UserId}/{request.TemplateName}.cshtml";
+        var key = $"{user.UserId}/{request.TemplateName}.liquid";
         var htmlTemplate = await _storageService.GetContentAsync(key);
 
         var builtHtml = new StringBuilder();
 
         foreach (var templateData in request.TemplateData)
         {
-            var dataModel = JsonConvert.DeserializeObject<dynamic>(templateData.ToString() ?? "");
-
             var singleHtml = string.Empty;
             try
             {
-                singleHtml = await _engine.CompileRenderStringAsync(request.TemplateName, htmlTemplate, dataModel);
+                singleHtml = await TemplateRenderer.RenderAsync(htmlTemplate, templateData);
             }
             catch (Exception ex)
             {
-                throw new DomainErrorException("Template compiling error. " + ex.Message);
+                throw new DomainErrorException("Template error. " + ex.Message);
             }
 
             builtHtml.Append(singleHtml);
@@ -132,20 +124,18 @@ public class ReportService : IReportService
         if (user.ReportCount > MaxReportNumber)
             throw new DomainErrorException("You have reached the maximum number of reports allowed. Upgrade your subscription to proceed.");
 
-        var key = $"{user.UserId}/{request.TemplateName}.cshtml";
+        var key = $"{user.UserId}/{request.TemplateName}.liquid";
         var htmlTemplate = await _storageService.GetContentAsync(key);
 
-        var dataModel = JsonConvert.DeserializeObject<dynamic>(request.TemplateData.ToString() ?? "");
-        
         var builtHtml = string.Empty;
 
         try
         {
-            builtHtml = await _engine.CompileRenderStringAsync(request.TemplateName, htmlTemplate, dataModel);
+            builtHtml = await TemplateRenderer.RenderAsync(htmlTemplate, request.TemplateData);
         }
         catch (Exception ex)
         {
-            throw new DomainErrorException("Template compiling error. " + ex.Message);
+            throw new DomainErrorException("Template error. " + ex.Message);
         }
 
         var pdfResult = Array.Empty<byte>();

@@ -74,19 +74,18 @@
 <body>
 
 <header>
-    <h1>@Model.Company.Name</h1>
+    <h1>{{ Model.Company.Name }}</h1>
     <div class="meta">
-        Location: @Model.Company.Location |
-        Phone: @Model.Company.Phone |
-        Email: @Model.Company.Email<br />
-        Report Date: @Model.ReportDate.ToString("dd MMMM yyyy")
+        Location: {{ Model.Company.Location }} |
+        Phone: {{ Model.Company.Phone }} |
+        Email: {{ Model.Company.Email }}<br />
+        Report Date: {{ Model.ReportDate | date: "%d %B %Y" }}
     </div>
 </header>
 
-@foreach (var dept in Model.Departments)
-{
+{% for dept in Model.Departments %}
     <div class="department">
-        <h2>@dept.DepartmentName</h2>
+        <h2>{{ dept.DepartmentName }}</h2>
         <table>
             <thead>
             <tr>
@@ -98,23 +97,22 @@
             </tr>
             </thead>
             <tbody>
-            @foreach (var emp in dept.Employees)
-            {
+            {% for emp in dept.Employees %}
                 <tr>
-                    <td>@emp.EmployeeId</td>
-                    <td>@emp.Name</td>
-                    <td>@emp.Branch</td>
-                    <td>@emp.DateOfJoining.ToString("dd-MM-yyyy")</td>
-                    <td>@(emp.DateOfLeaving?.ToString("dd-MM-yyyy") ?? "—")</td>
+                    <td>{{ emp.EmployeeId }}</td>
+                    <td>{{ emp.Name }}</td>
+                    <td>{{ emp.Branch }}</td>
+                    <td>{{ emp.DateOfJoining | date: "%d-%m-%Y" }}</td>
+                    <td>{{ emp.DateOfLeaving | date: "%d-%m-%Y" | default: "—" }}</td>
                 </tr>
-            }
+            {% endfor %}
             </tbody>
         </table>
     </div>
-}
+{% endfor %}
 
 <footer>
-    © @Model.ReportDate.ToString("yyyy") @Model.Company.Name — Confidential HR Document
+    © {{ Model.ReportDate | date: "%Y" }} {{ Model.Company.Name }} — Confidential HR Document
 </footer>
 
 </body>
